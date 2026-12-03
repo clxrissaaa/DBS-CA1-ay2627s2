@@ -3,7 +3,6 @@
 -- ---------------------------------------------------------------------
 -- Run AFTER CreateDbTable.sql and SeedData.sql.
 --
--- This script is NON-DESTRUCTIVE and can be run repeatedly:
 --   * Tables / indexes use IF NOT EXISTS (existing rows are preserved).
 --   * Missing foreign keys (e.g. after re-running CreateDbTable.sql) are
 --     re-added; existing ones are left alone (section 1b).
@@ -25,17 +24,17 @@
 -- A member's review of a product they purchased (COMPLETED order).
 -- Column names match productModel.getProductWithReviews.
 CREATE TABLE IF NOT EXISTS public.review (
-    id          SERIAL PRIMARY KEY,
-    member_id   INTEGER NOT NULL,
-    product_id  INTEGER NOT NULL,
-    rating      INTEGER NOT NULL,
+    id          SERIAL PRIMARY KEY,                -- auto-numbered review ID
+    member_id   INTEGER NOT NULL,                  -- who wrote it (the author)
+    product_id  INTEGER NOT NULL,                  -- which product it is about
+    rating      INTEGER NOT NULL,                  -- 1 to 5 stars
     review_text TEXT    NOT NULL,
-    created_at  TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW(),
-    updated_at  TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW(),
+    created_at  TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW(),  -- when first posted
+    updated_at  TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW(),  -- shown as "Last Updated"
     CONSTRAINT fk_review_member  FOREIGN KEY (member_id)  REFERENCES public.member(id),
     CONSTRAINT fk_review_product FOREIGN KEY (product_id) REFERENCES public.product(id),
-    CONSTRAINT chk_review_rating CHECK (rating BETWEEN 1 AND 5),
-    CONSTRAINT chk_review_text_not_blank CHECK (BTRIM(review_text) <> '')
+    CONSTRAINT chk_review_rating CHECK (rating BETWEEN 1 AND 5),          -- no 0 or 6 stars
+    CONSTRAINT chk_review_text_not_blank CHECK (BTRIM(review_text) <> '') -- no empty/space-only text
 );
 
 -- Comments on a review (functionality implemented in Feature 2).
@@ -43,9 +42,9 @@ CREATE TABLE IF NOT EXISTS public.review (
 -- ON DELETE CASCADE on parent_comment_id: deleting a comment deletes its replies.
 CREATE TABLE IF NOT EXISTS public.comment (
     id                SERIAL PRIMARY KEY,
-    review_id         INTEGER NOT NULL,
-    member_id         INTEGER NOT NULL,
-    parent_comment_id INTEGER DEFAULT NULL,
+    review_id         INTEGER NOT NULL,        -- the review this comment belongs to
+    member_id         INTEGER NOT NULL,        -- who wrote the comment
+    parent_comment_id INTEGER DEFAULT NULL,    -- NULL = top-level comment; otherwise the comment it replies to
     comment_text      TEXT    NOT NULL,
     created_at        TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW(),
     CONSTRAINT fk_comment_review FOREIGN KEY (review_id)
@@ -378,6 +377,8 @@ BEGIN
         RAISE EXCEPTION 'Member % does not exist.', p_member_id USING ERRCODE = 'P0002';
     END IF;
 
+    -- Join orders -> order items -> products, keep only this member's COMPLETED orders.
+    -- DISTINCT: a product bought in several orders is listed once.
     RETURN QUERY
     SELECT DISTINCT p.id, p.name::VARCHAR
     FROM public.sale_order so

@@ -9,7 +9,7 @@
 </head>
 <body>
 
-  <!-- Navbar -->
+  <!-- Navbar: username is filled in by requireLogin() in common.js -->
   <nav class="navbar">
     <div class="nav-brand">
       <span class="nav-icon">💧</span>
@@ -34,6 +34,7 @@
 
   <!-- Main Content -->
   <main class="main-content narrow">
+    <!-- Message box: success/error text (incl. database error messages) is shown here -->
     <div id="message" class="message hidden"></div>
 
     <div class="toolbar">
@@ -41,6 +42,8 @@
       <a href="/review/create" class="btn btn-primary btn-sm">✍️ Write a Review</a>
     </div>
 
+    <!-- Review list: script.js calls GET /api/review/retrieve/all -> get_reviews(member_id)
+         and adds one card per review (product, stars, text, Last Updated, Update/Delete buttons) -->
     <div id="reviewList" class="review-list">
       <div class="loading">Loading...</div>
     </div>
@@ -50,6 +53,7 @@
     <p>© 2025 HydroMax Shop · ST0525 Database Systems CA1</p>
   </footer>
 
+  <!-- Shared helpers (login check, API calls, messages) load first, then this page's script -->
   <script src="/review/common.js"></script>
   <script src="/review/retrieve/all/script.js"></script>
 </body>

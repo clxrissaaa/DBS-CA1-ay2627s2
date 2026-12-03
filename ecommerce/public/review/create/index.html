@@ -9,7 +9,7 @@
 </head>
 <body>
 
-  <!-- Navbar -->
+  <!-- Navbar: username is filled in by requireLogin() in common.js -->
   <nav class="navbar">
     <div class="nav-brand">
       <span class="nav-icon">💧</span>
@@ -34,12 +34,16 @@
 
   <!-- Main Content -->
   <main class="main-content narrow">
+    <!-- Message box: success/error text (incl. database error messages) is shown here -->
     <div id="message" class="message hidden"></div>
 
     <div class="card">
+      <!-- Create form: on submit, script.js sends POST /api/review/create -> create_review() in the database.
+           novalidate = no browser checks; all validation is done by the database function. -->
       <form id="createReviewForm" novalidate>
         <div class="form-group">
           <label for="productId">Product</label>
+          <!-- Dropdown filled from GET /api/review/reviewable-products (get_reviewable_products()) -->
           <select id="productId" class="form-control">
             <option value="">Loading your purchased products...</option>
           </select>
@@ -48,6 +52,7 @@
 
         <div class="form-group">
           <label for="rating">Rating</label>
+          <!-- Rating 1-5; the CHECK constraint and create_review() also enforce this -->
           <select id="rating" class="form-control">
             <option value="">-- Select a rating --</option>
             <option value="5">★★★★★ 5 – Excellent</option>
@@ -75,6 +80,7 @@
     <p>© 2025 HydroMax Shop · ST0525 Database Systems CA1</p>
   </footer>
 
+  <!-- Shared helpers (login check, API calls, messages) load first, then this page's script -->
   <script src="/review/common.js"></script>
   <script src="/review/create/script.js"></script>
 </body>

@@ -1,10 +1,9 @@
 -- ============================================
--- CREATE DATABASE (run separately in psql)
--- ============================================
--- CREATE DATABASE ecommerce;
+-- CREATE DATABASE 
+
 
 -- ============================================
--- DROP EXISTING TABLES (for clean setup)
+-- DROP EXISTING TABLES 
 -- ============================================
 
 DROP TABLE IF EXISTS public.sale_order_item CASCADE;
@@ -13,9 +12,7 @@ DROP TABLE IF EXISTS public.member CASCADE;
 DROP TABLE IF EXISTS public.member_role CASCADE;
 DROP TABLE IF EXISTS public.product CASCADE;
 
--- ============================================
--- CREATE TABLES (Pre-existing schema)
--- ============================================
+
 
 CREATE TABLE public.member_role (
     id SERIAL PRIMARY KEY,

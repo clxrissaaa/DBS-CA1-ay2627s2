@@ -9,7 +9,7 @@
 </head>
 <body>
 
-  <!-- Navbar -->
+  <!-- Navbar: username is filled in by requireLogin() in common.js -->
   <nav class="navbar">
     <div class="nav-brand">
       <span class="nav-icon">💧</span>
@@ -34,8 +34,11 @@
 
   <!-- Main Content -->
   <main class="main-content narrow">
+    <!-- Message box: success/error text (incl. database error messages) is shown here -->
     <div id="message" class="message hidden"></div>
 
+    <!-- Hidden until the review (from ?reviewId= in the URL) is loaded and filled in.
+         On submit, script.js sends PUT /api/review/update -> update_review() in the database. -->
     <div class="card hidden" id="updateCard">
       <form id="updateReviewForm" novalidate>
         <div class="form-group">
@@ -45,6 +48,7 @@
 
         <div class="form-group">
           <label>Product</label>
+          <!-- Shown as text, not an input: update_review() only changes rating and text -->
           <div class="form-static" id="productName"></div>
           <div class="form-hint">The product of a review cannot be changed.</div>
         </div>
@@ -79,6 +83,7 @@
     <p>© 2025 HydroMax Shop · ST0525 Database Systems CA1</p>
   </footer>
 
+  <!-- Shared helpers (login check, API calls, messages) load first, then this page's script -->
   <script src="/review/common.js"></script>
   <script src="/review/update/script.js"></script>
 </body>
