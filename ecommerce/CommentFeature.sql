@@ -14,6 +14,10 @@
 -- =====================================================================
 
 
+-- =====================================================================
+-- 1. FUNCTIONS
+-- =====================================================================
+
 -- ---------------------------------------------------------------------
 -- create_comment(member_id, review_id, comment_text, parent_comment_id) -> TEXT
 -- Adds a comment to a review, or a reply to an existing comment.
@@ -155,7 +159,7 @@ BEGIN
                ARRAY[c.id]                          -- path from the top comment down to this one
         FROM public.comment c
         WHERE c.review_id = p_review_id
-          AND c.parent_comment_id IS NULL
+        AND c.parent_comment_id IS NULL
 
         UNION ALL
 
@@ -166,7 +170,7 @@ BEGIN
         FROM public.comment c
         JOIN thread t ON c.parent_comment_id = t.id
         WHERE c.review_id = p_review_id
-          AND NOT c.id = ANY (t.sort_path)          -- safety: never loop on bad data
+        AND NOT c.id = ANY (t.sort_path)            -- safety: never loop on bad data
     )
     SELECT c.id,
            c.review_id,
@@ -181,7 +185,7 @@ BEGIN
     JOIN public.member  m ON m.id = c.member_id     -- commenter's username
     -- Sorting by the path puts each reply directly under its parent.
     -- IDs increase over time, so siblings appear oldest first.
-    ORDER BY t.sort_path;
+    ORDER BY t.sort_path ASC;
 END;
 $$;
 

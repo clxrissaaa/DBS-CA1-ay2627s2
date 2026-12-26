@@ -5,7 +5,7 @@
 --
 --   * Tables / indexes use IF NOT EXISTS (existing rows are preserved).
 --   * Missing foreign keys (e.g. after re-running CreateDbTable.sql) are
---     re-added; existing ones are left alone (section 1b).
+--     re-added; existing ones are left alone (section 2).
 --   * Functions use CREATE OR REPLACE (only the code is replaced).
 -- The five original tables (member, member_role, product, sale_order,
 -- sale_order_item) are NOT modified.
@@ -58,7 +58,7 @@ CREATE TABLE IF NOT EXISTS public.comment (
 
 
 -- =====================================================================
--- 1b. RESTORE MISSING FOREIGN KEYS
+-- 2. RESTORE MISSING FOREIGN KEYS
 -- ---------------------------------------------------------------------
 -- If CreateDbTable.sql is re-run, its "DROP TABLE member/product ... CASCADE"
 -- also drops the foreign keys on review/comment that point to those tables
@@ -87,7 +87,7 @@ BEGIN
         IF NOT EXISTS (
             SELECT 1 FROM pg_constraint
             WHERE conrelid = fk.table_name::regclass
-              AND conname  = fk.constraint_name
+            AND conname = fk.constraint_name
         ) THEN
             EXECUTE format('ALTER TABLE %s ADD CONSTRAINT %I %s NOT VALID',
                            fk.table_name, fk.constraint_name, fk.definition);
@@ -106,7 +106,7 @@ $$;
 
 
 -- =====================================================================
--- 2. INDEXES (PostgreSQL does not index foreign keys automatically)
+-- 3. INDEXES (PostgreSQL does not index foreign keys automatically)
 -- =====================================================================
 CREATE INDEX IF NOT EXISTS idx_review_member_id  ON public.review(member_id);
 CREATE INDEX IF NOT EXISTS idx_review_product_id ON public.review(product_id);
@@ -115,7 +115,7 @@ CREATE INDEX IF NOT EXISTS idx_comment_parent_id ON public.comment(parent_commen
 
 
 -- =====================================================================
--- 3. FUNCTIONS
+-- 4. FUNCTIONS
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
@@ -164,8 +164,8 @@ BEGIN
         FROM public.sale_order so
         JOIN public.sale_order_item soi ON soi.sale_order_id = so.id
         WHERE so.member_id = p_member_id
-          AND soi.product_id = p_product_id
-          AND so.status = 'COMPLETED'
+        AND soi.product_id = p_product_id
+        AND so.status = 'COMPLETED'
     ) THEN
         -- Distinguish "bought but not completed" from "never bought"
         IF EXISTS (
@@ -173,7 +173,7 @@ BEGIN
             FROM public.sale_order so
             JOIN public.sale_order_item soi ON soi.sale_order_id = so.id
             WHERE so.member_id = p_member_id
-              AND soi.product_id = p_product_id
+            AND soi.product_id = p_product_id
         ) THEN
             RAISE EXCEPTION 'Your order for this product is not COMPLETED, so it cannot be reviewed yet.'
                 USING ERRCODE = '42501';
@@ -380,12 +380,13 @@ BEGIN
     -- Join orders -> order items -> products, keep only this member's COMPLETED orders.
     -- DISTINCT: a product bought in several orders is listed once.
     RETURN QUERY
-    SELECT DISTINCT p.id, p.name::VARCHAR
+    SELECT DISTINCT p.id,
+                    p.name::VARCHAR
     FROM public.sale_order so
     JOIN public.sale_order_item soi ON soi.sale_order_id = so.id
     JOIN public.product p           ON p.id = soi.product_id
     WHERE so.member_id = p_member_id
-      AND so.status = 'COMPLETED'
-    ORDER BY p.name::VARCHAR;
+    AND so.status = 'COMPLETED'
+    ORDER BY p.name::VARCHAR ASC;
 END;
 $$;

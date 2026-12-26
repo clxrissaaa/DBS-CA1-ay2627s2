@@ -28,6 +28,10 @@
 -- =====================================================================
 
 
+-- =====================================================================
+-- 1. FUNCTIONS
+-- =====================================================================
+
 -- ---------------------------------------------------------------------
 -- get_sale_order_summary(...) -> TABLE
 -- Joins member -> sale_order -> sale_order_item -> product, applies the
@@ -205,15 +209,16 @@ BEGIN
         JOIN public.member m                ON m.id = so.member_id
         LEFT JOIN public.sale_order_item soi ON soi.sale_order_id = so.id
         LEFT JOIN public.product p           ON p.id = soi.product_id
-        WHERE -- status (assumption 3)
-              ( (v_status IS NULL     AND so.status IS DISTINCT FROM 'CANCELLED')
-             OR  v_status = 'ALL'
-             OR  so.status = v_status )
-          -- date range; "< end date + 1" includes the whole end day
-          AND (p_start_date IS NULL OR so.order_datetime >= p_start_date)
-          AND (p_end_date   IS NULL OR so.order_datetime <  p_end_date + 1)
-          AND (v_gender       IS NULL OR UPPER(m.gender) = v_gender)
-          AND (v_product_type IS NULL OR p.product_type  = v_product_type)
+        -- status (assumption 3)
+        WHERE ((v_status IS NULL AND so.status IS DISTINCT FROM 'CANCELLED')
+               OR v_status = 'ALL'
+               OR so.status = v_status)
+        -- date range; "< end date + 1" includes the whole end day
+        AND (p_start_date IS NULL OR so.order_datetime >= p_start_date)
+        AND (p_end_date IS NULL OR so.order_datetime < p_end_date + 1)
+        -- gender and product type
+        AND (v_gender IS NULL OR UPPER(m.gender) = v_gender)
+        AND (v_product_type IS NULL OR p.product_type = v_product_type)
     ),
     lines_with_age_group AS (
         -- Step B: put each line's age-at-order into an age group, then filter on it
@@ -252,8 +257,8 @@ BEGIN
                END AS g_label
         FROM lines_with_age_group a
         WHERE (v_age_group IS NULL OR a.m_age_group = v_age_group)
-          -- product-based groupings only make sense for lines that have a product (assumption 4)
-          AND NOT (v_group IN ('PRODUCT', 'PRODUCT_TYPE') AND a.p_id IS NULL)
+        -- product-based groupings only make sense for lines that have a product (assumption 4)
+        AND NOT (v_group IN ('PRODUCT', 'PRODUCT_TYPE') AND a.p_id IS NULL)
     ),
     grouped AS (
         -- Step D: GROUP BY the key and calculate the summary columns

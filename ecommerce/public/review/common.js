@@ -1,6 +1,7 @@
-// Shared helpers for the four review pages (create, retrieve/all, update, delete).
-// No business rules live here; all review validation is done by the database
-// functions and the backend's messages are displayed as-is.
+// Shared helpers for the member pages: the four review pages (create, retrieve/all,
+// update, delete) and the single product page (/product/retrieve/single/).
+// No business rules live here; all review and comment validation is done by the
+// database functions and the backend's messages are displayed as-is.
 
 // Redirects to login if there is no token or the token has expired.
 // Returns the token, or null if a redirect happened.
@@ -14,14 +15,21 @@ function requireLogin() {
   return token;
 }
 
-// Reads the "exp" claim of the JWT (no secret needed to read it, only to verify it).
-function isTokenExpired(token) {
+// Decodes the JWT payload ({ id, username, role, exp }). No secret is needed to read it,
+// only to verify it, so the server still checks every token. Returns null if malformed.
+function getTokenPayload(token) {
   try {
-    const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
-    return payload.exp !== undefined && payload.exp * 1000 <= Date.now();
+    return JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
   } catch (err) {
-    return true; // malformed token
+    return null;
   }
+}
+
+// Reads the "exp" claim of the JWT.
+function isTokenExpired(token) {
+  const payload = getTokenPayload(token);
+  if (!payload) return true; // malformed token
+  return payload.exp !== undefined && payload.exp * 1000 <= Date.now();
 }
 
 function redirectToLogin() {

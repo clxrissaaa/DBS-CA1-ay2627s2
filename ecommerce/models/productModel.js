@@ -6,12 +6,6 @@ const getAllProducts = async () => {
   return result.rows; // array of products
 };
 
-// Get one product by its ID
-const getProductById = async (id) => {
-  const result = await query("SELECT * FROM public.product WHERE id = $1", [id]); // $1 = product ID
-  return result.rows[0]; // the product, or undefined if the ID does not exist
-};
-
 // Get one product plus all reviews written for it (shown on the single product page)
 const getProductWithReviews = async (id) => {
   const product = await query("SELECT * FROM public.product WHERE id = $1", [id]); // the product's details
@@ -28,4 +22,4 @@ const getProductWithReviews = async (id) => {
 };
 
 // Export the functions so the controller can use them
-module.exports = { getAllProducts, getProductById, getProductWithReviews };
+module.exports = { getAllProducts, getProductWithReviews };

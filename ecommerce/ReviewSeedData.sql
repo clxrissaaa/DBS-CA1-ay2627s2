@@ -16,7 +16,12 @@
 --   review 6: member 3, product 2  (order 15) - 2nd review of same product
 -- =====================================================================
 
-INSERT INTO public.review (id, member_id, product_id, rating, review_text, created_at, updated_at) VALUES
+
+-- =====================================================================
+-- 1. REVIEWS
+-- =====================================================================
+INSERT INTO public.review (id, member_id, product_id, rating, review_text, created_at, updated_at)
+VALUES
 (1, 2, 1, 5, 'Excellent bottle! Very sturdy and keeps water cold all day.', '2025-01-20 10:00:00', '2025-01-20 10:00:00'),
 (2, 3, 2, 4, 'Great insulation. The wide mouth makes it easy to clean.',    '2025-01-25 14:00:00', '2025-01-25 14:00:00'),
 (3, 4, 3, 5, 'Perfect for hiking. The carabiner clip is very handy.',       '2025-01-28 09:00:00', '2025-01-28 09:00:00'),
@@ -25,8 +30,12 @@ INSERT INTO public.review (id, member_id, product_id, rating, review_text, creat
 (6, 3, 2, 5, 'Bought a second one. Absolutely worth the price.',             '2025-03-20 13:00:00', '2025-03-20 13:00:00')
 ON CONFLICT (id) DO NOTHING;
 
--- Comments: review 1 has 3 (incl. 1 reply), review 2 has 2 (incl. 1 reply), review 3 has 1.
-INSERT INTO public.comment (id, review_id, member_id, parent_comment_id, comment_text, created_at) VALUES
+-- =====================================================================
+-- 2. COMMENTS
+-- Review 1 has 3 (incl. 1 reply), review 2 has 2 (incl. 1 reply), review 3 has 1.
+-- =====================================================================
+INSERT INTO public.comment (id, review_id, member_id, parent_comment_id, comment_text, created_at)
+VALUES
 (1, 1, 3, NULL, 'I agree! I have the same bottle and it is fantastic.',     '2025-01-21 09:00:00'),
 (2, 1, 4, NULL, 'How long does it actually keep drinks cold?',              '2025-01-21 10:30:00'),
 (3, 1, 5, 2,    'In my experience, about 20 hours in Singapore weather!',   '2025-01-21 11:00:00'),
@@ -35,8 +44,11 @@ INSERT INTO public.comment (id, review_id, member_id, parent_comment_id, comment
 (6, 3, 7, NULL, 'Great review! Is the carabiner clip sold separately?',     '2025-01-29 10:00:00')
 ON CONFLICT (id) DO NOTHING;
 
+-- =====================================================================
+-- 3. SEQUENCES
 -- Move the sequences past the highest id so new rows never clash with seed ids.
 -- If a table is empty, the sequence is reset so the next id is 1.
+-- =====================================================================
 SELECT setval(pg_get_serial_sequence('public.review',  'id'),
               COALESCE((SELECT MAX(id) FROM public.review), 1),
               (SELECT MAX(id) FROM public.review) IS NOT NULL);

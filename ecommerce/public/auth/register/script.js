@@ -14,12 +14,6 @@ document.getElementById("registerForm").addEventListener("submit", async functio
   const password = document.getElementById("password").value;
   const btn      = document.getElementById("registerBtn");
 
-  console.log("=== REGISTER FORM SUBMIT ===");
-  console.log("Username:", username);
-  console.log("Email:", email);
-  console.log("DOB:", dob);
-  console.log("Gender:", gender);
-
   // Front-end validation
   if (!username || !email || !dob || !gender || !password) {
     showMessage("All fields are required.", "error");
@@ -35,8 +29,6 @@ document.getElementById("registerForm").addEventListener("submit", async functio
   btn.textContent = "Registering...";
 
   try {
-    console.log("Sending POST to /api/auth/register");
-
     const response = await fetch("/api/auth/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -49,9 +41,7 @@ document.getElementById("registerForm").addEventListener("submit", async functio
       })
     });
 
-    console.log("Response status:", response.status);
     const data = await response.json();
-    console.log("Response data:", data);
 
     if (data.success) {
       showMessage(

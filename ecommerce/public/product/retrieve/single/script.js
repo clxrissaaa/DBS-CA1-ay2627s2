@@ -26,12 +26,11 @@ document.addEventListener("DOMContentLoaded", () => {
 // The login token's payload holds { id, username, role }. It is only used to decide which
 // buttons to show; the server verifies the token and uses its own copy of the member ID.
 function readTokenUser(token) {
-  try {
-    const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
-    return { id: payload.id, username: payload.username };
-  } catch (err) {
+  const payload = getTokenPayload(token); // common.js
+  if (!payload) {
     return { id: localStorage.getItem("memberId"), username: localStorage.getItem("username") };
   }
+  return { id: payload.id, username: payload.username };
 }
 
 function getProductIdFromUrl() {
