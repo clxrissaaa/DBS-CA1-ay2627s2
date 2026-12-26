@@ -12,27 +12,9 @@ document.addEventListener("DOMContentLoaded", () => {
   loadProducts();
 });
 
-// =============================================================
-// TODO: Implement this function to create a comment
-// This function should:
-// 1. Read the review ID and comment text from the form
-// 2. Send a POST request to /api/comment/create
-// 3. Display a success or error message
-// =============================================================
-function createComment(reviewId) {
-  // TODO: Students to implement this function
-}
-
-// =============================================================
-// TODO: Implement this function to delete a comment
-// This function should:
-// 1. Read the comment ID from the form
-// 2. Send a DELETE request to /api/comment/delete
-// 3. Display a success or error message
-// =============================================================
-function deleteComment(commentId) {
-  // TODO: Students to implement this function
-}
+// Comments are shown, created and deleted on the single product page
+// (/product/retrieve/single/?productId=N): see createComment() and deleteComment()
+// in /product/retrieve/single/script.js.
 
 async function loadProducts() {
   const token = localStorage.getItem("token");
@@ -85,6 +67,9 @@ function renderProducts(products) {
             <span class="product-price">S$${parseFloat(p.unitPrice).toFixed(2)}</span>
             <span class="product-stock ${stockClass}">${stockLabel}</span>
           </div>
+          <a class="btn-view-reviews" href="/product/retrieve/single/?productId=${p.id}">
+            💬 View Reviews &amp; Comments
+          </a>
           <button class="btn-review" onclick="goToReview(${p.id}, '${encodeURIComponent(p.name)}')">
             ✍️ Write a Review
           </button>

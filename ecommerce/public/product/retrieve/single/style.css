@@ -1,0 +1,163 @@
+/* Retrieve Single Product page. Navbar, header, footer and messages come from
+   /product/retrieve/style.css; cards, buttons, forms and review cards from /review/style.css.
+   This file adds the product detail panel and the comment threads. */
+
+.main-content.single-product { max-width: 860px; }
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: #1b6ca8;
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.back-link:hover { text-decoration: underline; }
+
+.section-title { font-size: 1.15rem; color: #1a1a2e; }
+
+/* Product detail panel */
+.product-detail {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.product-detail-image {
+  flex: 0 0 160px;
+  height: 160px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #e8f4fd, #d1ecf1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4rem;
+}
+
+.product-detail-body { flex: 1; min-width: 0; }
+
+.product-detail-type {
+  display: inline-block;
+  background: #e8f4fd;
+  color: #1b6ca8;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-bottom: 6px;
+}
+
+.product-detail-name { font-size: 1.4rem; color: #1a1a2e; margin-bottom: 6px; }
+.product-detail-description { color: #555; font-size: 0.92rem; line-height: 1.5; margin-bottom: 14px; }
+
+.product-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px 16px;
+}
+.product-detail-grid dt { font-size: 0.72rem; color: #888; text-transform: uppercase; letter-spacing: 0.4px; }
+.product-detail-grid dd { font-size: 0.92rem; color: #333; font-weight: 600; }
+
+/* Badges */
+.badge {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 20px;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+.badge-you    { background: #e8f4fd; color: #1b6ca8; }
+.badge-author { background: #fff3cd; color: #856404; }
+
+/* Comment section inside each review card: tinted so it reads as separate from the review */
+.comment-section {
+  margin-top: 16px;
+  padding: 16px;
+  background: #f7f9fc;
+  border: 1px solid #e8ecf0;
+  border-radius: 10px;
+}
+
+.comment-section-title { font-size: 0.9rem; font-weight: 700; color: #444; margin-bottom: 10px; }
+.comment-count { color: #888; font-weight: 600; }
+.thread-message { margin-bottom: 12px; }
+
+.comment-thread { display: flex; flex-direction: column; gap: 8px; }
+.comment-loading, .comment-empty { color: #888; font-size: 0.85rem; padding: 4px 0; }
+
+/* One comment. --indent is the depth from get_comments() (capped at 6 in script.js). */
+.comment {
+  --indent: 0;
+  margin-left: calc(var(--indent) * 24px);
+  background: #fff;
+  border: 1px solid #e8ecf0;
+  border-left: 3px solid #1b6ca8;
+  border-radius: 8px;
+  padding: 10px 12px;
+  transition: background 0.4s;
+}
+.comment-reply { border-left-color: #2c7a7b; }
+.comment-new { background: #eaf7ee; }
+
+.comment-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  font-size: 0.82rem;
+}
+.comment-author { font-weight: 700; color: #1a1a2e; }
+.comment-header .badge { margin-left: 0; }
+.comment-date { color: #999; font-size: 0.75rem; margin-left: auto; }
+
+.comment-replying { font-size: 0.75rem; color: #2c7a7b; margin-top: 2px; }
+
+.comment-text {
+  font-size: 0.88rem;
+  color: #444;
+  line-height: 1.5;
+  margin: 6px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comment-actions { display: flex; gap: 14px; }
+
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #1b6ca8;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.link-btn:hover { text-decoration: underline; }
+.link-danger { color: #c0392b; }
+
+/* Comment / reply forms */
+.comment-form { margin-top: 12px; }
+.reply-form { margin-top: 8px; }
+textarea.form-control.comment-input { min-height: 64px; font-size: 0.88rem; }
+.comment-form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+
+.comment-note {
+  margin-top: 12px;
+  font-size: 0.8rem;
+  color: #856404;
+  background: #fff3cd;
+  border: 1px solid #ffeeba;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+/* Small screens */
+@media (max-width: 640px) {
+  .product-detail { flex-direction: column; }
+  .product-detail-image { flex-basis: auto; height: 120px; }
+  .comment { margin-left: calc(var(--indent) * 12px); }
+  .comment-date { margin-left: 0; width: 100%; }
+  .comment-form-actions .btn { flex: 1; }
+}

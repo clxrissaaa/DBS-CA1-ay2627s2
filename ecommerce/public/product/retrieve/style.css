@@ -275,6 +275,25 @@ body {
   transform: translateY(-1px);
 }
 
+/* Link to the single product page (reviews + comments) */
+.btn-view-reviews {
+  display: block;
+  width: 100%;
+  padding: 9px;
+  margin-bottom: 8px;
+  background: #fff;
+  color: #1b6ca8;
+  border: 1.5px solid #1b6ca8;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.btn-view-reviews:hover { background: #e8f4fd; }
+
 /* Skeleton */
 .skeleton {
   background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
