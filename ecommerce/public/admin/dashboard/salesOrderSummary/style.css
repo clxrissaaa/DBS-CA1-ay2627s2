@@ -250,7 +250,7 @@ body {
 
 .filter-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 16px;
   margin-bottom: 20px;
 }
@@ -429,6 +429,18 @@ body {
   color: #721c24;
 }
 
+.category-badge {
+  background: #e8f4fd;
+  color: #1b6ca8;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+/* Numeric columns line up on the right; key columns are bold */
+.data-table th.num,
+.data-table td.num { text-align: right; white-space: nowrap; }
+.data-table td.strong { font-weight: 700; color: #1a1a2e; }
+
 /* Table placeholder */
 .table-placeholder {
   text-align: center;
@@ -478,7 +490,6 @@ body {
 /* Responsive */
 @media (max-width: 1024px) {
   .stat-cards { grid-template-columns: repeat(2, 1fr); }
-  .filter-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 768px) {
@@ -486,4 +497,9 @@ body {
   .stat-cards { grid-template-columns: repeat(2, 1fr); }
   .filter-grid { grid-template-columns: 1fr; }
   .dashboard-main { padding: 16px; }
+}
+
+/* Phones: one stat card per row so large amounts are not cut off */
+@media (max-width: 480px) {
+  .stat-cards { grid-template-columns: 1fr; }
 }

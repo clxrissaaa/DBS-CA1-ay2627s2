@@ -104,31 +104,39 @@
           <button class="btn-reset" onclick="resetFilters()">↺ Reset Filters</button>
         </div>
 
+        <!-- Every value below is a value accepted by get_sale_order_summary() (AdminDashboard.sql).
+             "" means "not filtered / use the function's default". -->
         <div class="filter-grid">
 
-          <!-- Start Date -->
+          <!-- Group By: how the database groups and summarises the rows (p_group_by) -->
           <div class="filter-group">
-            <label class="filter-label">Start Date</label>
-            <input
-              type="date"
-              id="startDate"
-              class="filter-input"
-            />
+            <label class="filter-label" for="groupBy">Group By</label>
+            <select id="groupBy" class="filter-input">
+              <option value="NONE">Order Lines</option>
+              <option value="MEMBER">Per Member</option>
+              <option value="PRODUCT">Per Product</option>
+              <option value="PRODUCT_TYPE">Per Product Category</option>
+              <option value="AGE_GROUP">Per Age Group</option>
+              <option value="GENDER">Per Gender</option>
+              <option value="OVERALL">Overall Total</option>
+            </select>
           </div>
 
-          <!-- End Date -->
+          <!-- Start Date (p_start_date) -->
           <div class="filter-group">
-            <label class="filter-label">End Date</label>
-            <input
-              type="date"
-              id="endDate"
-              class="filter-input"
-            />
+            <label class="filter-label" for="startDate">Start Date</label>
+            <input type="date" id="startDate" class="filter-input"/>
           </div>
 
-          <!-- Product Category -->
+          <!-- End Date (p_end_date, the whole day is included) -->
           <div class="filter-group">
-            <label class="filter-label">Product Category</label>
+            <label class="filter-label" for="endDate">End Date</label>
+            <input type="date" id="endDate" class="filter-input"/>
+          </div>
+
+          <!-- Product Category (p_product_type) -->
+          <div class="filter-group">
+            <label class="filter-label" for="productCategory">Product Category</label>
             <select id="productCategory" class="filter-input">
               <option value="">All Categories</option>
               <option value="Classic Bottle">Classic Bottle</option>
@@ -147,20 +155,9 @@
             </select>
           </div>
 
-          <!-- Sort By -->
+          <!-- Gender (p_gender) -->
           <div class="filter-group">
-            <label class="filter-label">Sort By</label>
-            <select id="sortBy" class="filter-input">
-              <option value="order_date">Order Date (Latest First)</option>
-              <option value="total_amount">Total Amount (Highest First)</option>
-              <option value="customer_name">Customer Name (A–Z)</option>
-              <option value="status">Status</option>
-            </select>
-          </div>
-
-          <!-- Gender (bonus filter) -->
-          <div class="filter-group">
-            <label class="filter-label">Gender</label>
+            <label class="filter-label" for="genderFilter">Gender</label>
             <select id="genderFilter" class="filter-input">
               <option value="">All Genders</option>
               <option value="M">Male</option>
@@ -168,14 +165,62 @@
             </select>
           </div>
 
-          <!-- Status Filter -->
+          <!-- Age Group (p_age_group): the member's age on the order date -->
           <div class="filter-group">
-            <label class="filter-label">Order Status</label>
+            <label class="filter-label" for="ageGroup">Age Group (at order date)</label>
+            <select id="ageGroup" class="filter-input">
+              <option value="">All Age Groups</option>
+              <option value="Under 18">Under 18</option>
+              <option value="18-24">18–24</option>
+              <option value="25-34">25–34</option>
+              <option value="35-44">35–44</option>
+              <option value="45-54">45–54</option>
+              <option value="55+">55+</option>
+            </select>
+          </div>
+
+          <!-- Order Status (p_status): empty = every status except CANCELLED -->
+          <div class="filter-group">
+            <label class="filter-label" for="statusFilter">Order Status</label>
             <select id="statusFilter" class="filter-input">
-              <option value="">All Statuses</option>
+              <option value="">All except Cancelled</option>
+              <option value="ALL">All Statuses (incl. Cancelled)</option>
               <option value="COMPLETED">Completed</option>
               <option value="PACKING">Packing</option>
               <option value="CANCELLED">Cancelled</option>
+            </select>
+          </div>
+
+          <!-- Sort By (p_sort_by) -->
+          <div class="filter-group">
+            <label class="filter-label" for="sortBy">Sort By</label>
+            <select id="sortBy" class="filter-input">
+              <option value="ORDER_DATE">Latest Order Date</option>
+              <option value="ORDER_COUNT">Number of Orders</option>
+              <option value="TOTAL_SPENDING">Total Spending</option>
+              <option value="TOTAL_QUANTITY">Quantity Sold</option>
+              <option value="AVG_ORDER_VALUE">Average Order Value</option>
+              <option value="NAME">Name</option>
+            </select>
+          </div>
+
+          <!-- Sort direction (p_sort_dir) -->
+          <div class="filter-group">
+            <label class="filter-label" for="sortDir">Sort Order</label>
+            <select id="sortDir" class="filter-input">
+              <option value="DESC">Descending (high → low)</option>
+              <option value="ASC">Ascending (low → high)</option>
+            </select>
+          </div>
+
+          <!-- Row limit after sorting (p_limit), e.g. top 5 products -->
+          <div class="filter-group">
+            <label class="filter-label" for="limit">Show</label>
+            <select id="limit" class="filter-input">
+              <option value="">All Results</option>
+              <option value="5">Top 5</option>
+              <option value="10">Top 10</option>
+              <option value="20">Top 20</option>
             </select>
           </div>
 
@@ -201,20 +246,8 @@
 
         <div class="table-wrapper">
           <table class="data-table" id="summaryTable">
-            <thead>
-              <tr>
-                <th>Order ID</th>
-                <th>Order Date</th>
-                <th>Customer Name</th>
-                <th>Gender</th>
-                <th>Product Name</th>
-                <th>Category</th>
-                <th>Qty</th>
-                <th>Unit Price</th>
-                <th>Total Amount</th>
-                <th>Status</th>
-              </tr>
-            </thead>
+            <!-- Column headings depend on the Group By option and are written by renderTable() -->
+            <thead id="summaryTableHead"></thead>
             <tbody id="summaryTableBody">
               <tr>
                 <td colspan="10" class="table-placeholder">
@@ -236,6 +269,8 @@
     <p>© 2025 HydroMax Shop · ST0525 Database Systems CA1 · Admin Panel</p>
   </footer>
 
+  <!-- Shared helpers (token check, apiRequest, escapeHtml, logout) load first, then this page's script -->
+  <script src="/review/common.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
