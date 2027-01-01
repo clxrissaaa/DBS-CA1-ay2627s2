@@ -1,1 +1,12 @@
-ecommerce/.env
+# Dependencies (reinstall with "npm install" inside ecommerce/)
+node_modules/
+
+# Local environment settings and credentials (any folder)
+.env
+
+# Archives and database dumps (submission zips and backups are kept outside Git)
+*.zip
+*.dump
+
+# OS files
+.DS_Store
