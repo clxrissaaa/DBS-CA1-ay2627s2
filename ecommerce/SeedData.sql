@@ -1,5 +1,8 @@
 -- ============================================
--- SEED: member_role
+-- SEED DATA: MEMBER ROLE
+-- Inserts the two predefined roles used in the application:
+-- ADMIN for administrators and USER for regular customers.
+-- Resets the sequence to the highest inserted ID (2).
 -- ============================================
 INSERT INTO public.member_role (id, name) VALUES
 (1, 'ADMIN'),
@@ -7,9 +10,14 @@ INSERT INTO public.member_role (id, name) VALUES
 
 SELECT setval('public.member_role_id_seq', 2, true);
 
+
 -- ============================================
--- SEED: member
--- Passwords are bcrypt hashes of 'Password1!'
+-- SEED DATA: MEMBER
+-- Inserts 14 sample user accounts, including one administrator
+-- and 13 regular customers.
+-- Passwords are stored as bcrypt hashes of 'Password1!'.
+-- The role column references the member_role table.
+-- Resets the sequence to the highest inserted ID (14).
 -- ============================================
 INSERT INTO public.member (id, username, email, dob, password, role, gender) VALUES
 (1,  'admin',        'admin@shop.com',        '1985-03-15', '$2b$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 1, 'M'),
@@ -29,8 +37,14 @@ INSERT INTO public.member (id, username, email, dob, password, role, gender) VAL
 
 SELECT setval('public.member_id_seq', 14, true);
 
+
 -- ============================================
--- SEED: product (Stainless Steel Bottles)
+-- SEED DATA: PRODUCT
+-- Inserts 20 HydroMax stainless steel bottle products.
+-- Each product includes its name, description, price,
+-- stock quantity, country, product type, image path
+-- and manufacturing date.
+-- Resets the sequence to the highest inserted ID (20).
 -- ============================================
 INSERT INTO public.product (id, name, description, unit_price, stock_quantity, country, product_type, image_url, manufactured_on) VALUES
 (1,  'HydroMax Classic 500ml',         'A sleek 500ml single-wall stainless steel bottle, perfect for everyday hydration. Lightweight and durable with a leak-proof lid.',                                          18.90,  150, 'Singapore', 'Classic Bottle',     '/images/product.png', '2024-01-15 08:00:00'),
@@ -56,8 +70,14 @@ INSERT INTO public.product (id, name, description, unit_price, stock_quantity, c
 
 SELECT setval('public.product_id_seq', 20, true);
 
+
 -- ============================================
--- SEED: sale_order
+-- SEED DATA: SALE ORDER
+-- Inserts 31 sample customer orders.
+-- Each order is linked to a member through member_id
+-- and includes an order date, time and status.
+-- Order statuses include COMPLETED, PACKING and CANCELLED.
+-- Resets the sequence to the highest inserted ID (31).
 -- ============================================
 INSERT INTO public.sale_order (id, member_id, order_datetime, status) VALUES
 (1,  2,  '2025-01-05 10:30:00', 'COMPLETED'),
@@ -94,8 +114,13 @@ INSERT INTO public.sale_order (id, member_id, order_datetime, status) VALUES
 
 SELECT setval('public.sale_order_id_seq', 31, true);
 
+
 -- ============================================
--- SEED: sale_order_item
+-- SEED DATA: SALE ORDER ITEM
+-- Inserts 51 order item records.
+-- Each record links a product to a sale order
+-- and specifies the quantity purchased.
+-- Resets the sequence to the highest inserted ID (51).
 -- ============================================
 INSERT INTO public.sale_order_item (id, sale_order_id, product_id, quantity) VALUES
 (1,  1,  1,  2),
@@ -150,5 +175,9 @@ INSERT INTO public.sale_order_item (id, sale_order_id, product_id, quantity) VAL
 (50, 28, 11, 2),
 (51, 28, 5,  1);
 
-SELECT setval('public.sale_order_item_id_seq', 51, true);
 
+-- Resets the sale_order_item ID sequence to 51 after inserting the sample records.
+-- The TRUE argument indicates that ID 51 has already been used,
+-- so the next automatically generated ID will be 52.
+SELECT setval('public.sale_order_item_id_seq', 51, true);
+SELECT setval('public.sale_order_item_id_seq', 51, true);
